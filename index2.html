@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍳 今天吃什么 · 选择困难症拯救计划</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --cream: #FFF8E7;
+    --warm-yellow: #FFE4A0;
+    --golden: #FFCA28;
+    --peach: #FFCCBC;
+    --pink: #FFB7C5;
+    --mint: #B2DFDB;
+    --lavender: #D1C4E9;
+    --brown: #8D6E63;
+    --dark-brown: #5D4037;
+    --orange: #FFB74D;
+    --soft-red: #FF8A80;
+    --bg: #FFFDF5;
+  }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--dark-brown);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  .floating-deco {
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+    animation: floatAround 20s infinite ease-in-out;
+    font-size: 28px;
+    opacity: 0.3;
+  }
+
+  @keyframes floatAround {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(30px, -40px) rotate(15deg); }
+    50% { transform: translate(-20px, -80px) rotate(-10deg); }
+    75% { transform: translate(40px, -30px) rotate(20deg); }
+  }
+
+  .header {
+    text-align: center;
+    padding: 35px 20px 15px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .header h1 {
+    font-size: 2.1em;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--golden), var(--orange), var(--soft-red));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+  }
+
+  .header .subtitle {
+    font-size: 0.9em;
+    color: var(--brown);
+    opacity: 0.7;
+    font-weight: 300;
+  }
+
+  .header .mascot {
+    font-size: 55px;
+    display: block;
+    margin: 8px auto;
+    animation: bounce 2s infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .season-bar {
+    text-align: center;
+    padding: 8px 16px;
+    font-size: 0.82em;
+    border-radius: 20px;
+    max-width: 400px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-weight: 500;
+  }
+
+  .season-spring { background: #FFF9C4; color: #F9A825; }
+  .season-summer { background: #E0F7FA; color: #00897B; }
+  .season-autumn { background: #FFF3E0; color: #E65100; }
+  .season-winter { background: #F3E5F5; color: #7B1FA2; }
+
+  .container {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 0 16px 40px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ===== 心情选择 ===== */
+  .mood-section {
+    background: white;
+    border-radius: 24px;
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 20px rgba(255, 202, 40, 0.15);
+    border: 2px solid var(--warm-yellow);
+  }
+
+  .section-title {
+    font-size: 1em;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mood-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .mood-btn {
+    border: 2px solid #F5F5F5;
+    background: #FAFAFA;
+    border-radius: 16px;
+    padding: 12px 6px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-family: inherit;
+  }
+
+  .mood-btn:hover { transform: translateY(-3px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+
+  .mood-btn.active {
+    border-color: var(--golden);
+    background: var(--cream);
+    transform: translateY(-3px);
+    box-shadow: 0 4px 16px rgba(255, 202, 40, 0.3);
+  }
+
+  .mood-btn .mood-emoji { font-size: 26px; }
+  .mood-btn .mood-text { font-size: 0.72em; color: var(--brown); font-weight: 500; }
+
+  /* ===== 分类标签 ===== */
+  .category-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .cat-tab {
+    flex: 1;
+    border: 2px solid #EEE;
+    background: white;
+    border-radius: 18px;
+    padding: 14px 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .cat-tab:hover { transform: translateY(-2px); }
+
+  .cat-tab.active-eat { border-color: var(--orange); background: #FFF8E1; box-shadow: 0 4px 16px rgba(255,183,77,0.3); }
+  .cat-tab.active-drink { border-color: #81C784; background: #F1F8E9; box-shadow: 0 4px 16px rgba(129,199,132,0.3); }
+  .cat-tab.active-go { border-color: var(--lavender); background: #F3E5F5; box-shadow: 0 4px 16px rgba(209,196,233,0.4); }
+
+  .cat-tab .tab-emoji { font-size: 24px; }
+  .cat-tab .tab-text { font-size: 0.78em; font-weight: 700; color: var(--dark-brown); }
+
+  /* ===== 子分类区 ===== */
+  .subcategory-section {
+    background: white;
+    border-radius: 24px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 16px rgba(255, 202, 40, 0.1);
+    border: 2px solid #F5F0E0;
+  }
+
+  .sub-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .sub-tab {
+    border: 2px solid #EEE;
+    background: #FAFAFA;
+    border-radius: 14px;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: all 0.25s;
+    font-family: inherit;
+    font-size: 0.8em;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--brown);
+  }
+
+  .sub-tab:hover { background: #FFF8E1; border-color: var(--warm-yellow); }
+  .sub-tab.active { background: var(--cream); border-color: var(--golden); color: var(--dark-brown); font-weight: 700; box-shadow: 0 2px 8px rgba(255,202,40,0.2); }
+
+  /* ===== 选项标签 ===== */
+  .tag-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    min-height: 38px;
+  }
+
+  .tag {
+    border-radius: 20px;
+    padding: 6px 13px;
+    font-size: 0.82em;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    animation: tagPop 0.3s ease;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1.5px solid;
+  }
+
+  .tag:hover { transform: scale(1.05); }
+
+  .tag.selected {
+    box-shadow: 0 2px 10px rgba(255,202,40,0.35);
+    transform: scale(1.05);
+  }
+
+  .tag-eat { border-color: #FFE0B2; background: #FFF8E1; }
+  .tag-eat.selected { border-color: var(--orange); background: #FFE0B2; }
+  .tag-drink { border-color: #C8E6C9; background: #F1F8E9; }
+  .tag-drink.selected { border-color: #66BB6A; background: #C8E6C9; }
+  .tag-go { border-color: #D1C4E9; background: #F3E5F5; }
+  .tag-go.selected { border-color: #9575CD; background: #D1C4E9; }
+
+  @keyframes tagPop {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .select-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .select-action-btn {
+    border: 1.5px solid #EEE;
+    background: #FAFAFA;
+    border-radius: 10px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.75em;
+    color: var(--brown);
+    transition: all 0.2s;
+  }
+
+  .select-action-btn:hover { background: var(--cream); border-color: var(--golden); }
+
+  .add-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .add-input {
+    flex: 1;
+    border: 2px solid #F0EBE0;
+    border-radius: 14px;
+    padding: 10px 14px;
+    font-size: 0.88em;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.3s;
+    background: #FEFCF7;
+  }
+
+  .add-input:focus { border-color: var(--golden); }
+
+  .add-btn {
+    border: none;
+    background: linear-gradient(135deg, var(--golden), var(--orange));
+    color: white;
+    border-radius: 14px;
+    padding: 10px 16px;
+    font-size: 0.88em;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 700;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+
+  .add-btn:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(255,183,77,0.4); }
+
+  /* ===== 决定方式 ===== */
+  .method-section {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .method-btn {
+    flex: 1;
+    border: 2.5px solid #EEE;
+    background: white;
+    border-radius: 20px;
+    padding: 18px 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .method-btn:hover { transform: translateY(-3px); }
+
+  .method-btn.active {
+    border-color: var(--golden);
+    background: linear-gradient(135deg, #FFF8E1, #FFECB3);
+    box-shadow: 0 6px 20px rgba(255,202,40,0.25);
+  }
+
+  .method-btn .method-icon { font-size: 34px; }
+  .method-btn .method-name { font-size: 0.82em; font-weight: 700; }
+  .method-btn .method-desc { font-size: 0.68em; opacity: 0.6; }
+
+  /* ===== 转盘 ===== */
+  .wheel-area, .blindbox-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .wheel-wrapper {
+    position: relative;
+    width: 310px;
+    height: 310px;
+    margin: 16px auto;
+  }
+
+  .wheel-pointer {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 38px;
+    z-index: 10;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.2));
+  }
+
+  .wheel-canvas {
+    width: 310px;
+    height: 310px;
+    border-radius: 50%;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12), 0 0 0 8px var(--warm-yellow), 0 0 0 12px white, 0 0 0 14px var(--golden);
+  }
+
+  /* ===== 盲盒 ===== */
+  .blindbox {
+    width: 190px;
+    height: 190px;
+    position: relative;
+    cursor: pointer;
+    margin: 16px 0;
+  }
+
+  .box-body {
+    width: 100%;
+    height: 130px;
+    background: linear-gradient(135deg, var(--golden), var(--orange));
+    border-radius: 20px;
+    position: absolute;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 46px;
+    box-shadow: 0 8px 24px rgba(255,183,77,0.35);
+  }
+
+  .box-lid {
+    width: 110%;
+    height: 55px;
+    background: linear-gradient(135deg, var(--orange), var(--soft-red));
+    border-radius: 16px;
+    position: absolute;
+    top: 30px;
+    left: -5%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(255,138,128,0.3);
+    transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    z-index: 2;
+  }
+
+  .box-ribbon {
+    width: 20px;
+    height: 100%;
+    background: var(--soft-red);
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0.5;
+  }
+
+  .box-bow {
+    font-size: 28px;
+    position: absolute;
+    top: -12px;
+    z-index: 3;
+  }
+
+  .blindbox.shaking .box-lid {
+    animation: shake 0.5s ease-in-out 3;
+  }
+
+  .blindbox.opened .box-lid {
+    top: -40px;
+    transform: rotate(-35deg);
+    left: 30%;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-5deg) translateY(-3px); }
+    75% { transform: rotate(5deg) translateY(-3px); }
+  }
+
+  /* ===== 开始按钮 ===== */
+  .go-btn {
+    width: 100%;
+    border: none;
+    background: linear-gradient(135deg, #FFCA28, #FF9800, #FF7043);
+    color: white;
+    border-radius: 20px;
+    padding: 18px;
+    font-size: 1.15em;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: 2px;
+    transition: all 0.3s;
+    box-shadow: 0 6px 24px rgba(255,152,0,0.35);
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .go-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,152,0,0.45); }
+  .go-btn:active { transform: translateY(0); }
+
+  .go-btn::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%);
+    animation: shimmer 3s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  /* ===== 结果弹窗 ===== */
+  .result-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(93, 64, 55, 0.6);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+
+  .result-overlay.show { display: flex; }
+
+  .result-card {
+    background: white;
+    border-radius: 30px;
+    padding: 36px 30px;
+    text-align: center;
+    max-width: 380px;
+    width: 100%;
+    animation: resultPop 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--golden), var(--orange), var(--pink), var(--lavender), var(--mint));
+  }
+
+  @keyframes resultPop {
+    0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .result-emoji { font-size: 64px; margin-bottom: 12px; }
+  .result-label { font-size: 0.85em; color: var(--brown); margin-bottom: 6px; }
+  .result-text { font-size: 1.6em; font-weight: 900; color: var(--dark-brown); margin-bottom: 16px; }
+
+  .result-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .result-btn {
+    border: 2px solid #EEE;
+    background: white;
+    border-radius: 14px;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.88em;
+    font-weight: 600;
+    transition: all 0.2s;
+    color: var(--dark-brown);
+  }
+
+  .result-btn:hover { border-color: var(--golden); background: var(--cream); }
+
+  .result-btn.primary {
+    background: linear-gradient(135deg, var(--golden), var(--orange));
+    color: white;
+    border: none;
+  }
+
+  .result-btn.primary:hover { transform: scale(1.05); }
+
+  /* ===== 反悔猫 ===== */
+  .regret-cat {
+    position: fixed;
+    bottom: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: white;
+    border-radius: 24px 24px 0 0;
+    padding: 24px 30px;
+    text-align: center;
+    box-shadow: 0 -8px 30px rgba(0,0,0,0.15);
+    z-index: 999;
+    transition: bottom 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    max-width: 360px;
+    width: 90%;
+  }
+
+  .regret-cat.show { bottom: 0; }
+  .regret-cat .cat-face { font-size: 50px; margin-bottom: 8px; }
+  .regret-cat .cat-msg { font-size: 0.95em; color: var(--brown); line-height: 1.6; }
+  .regret-cat .cat-dismiss {
+    margin-top: 12px;
+    border: none;
+    background: var(--cream);
+    border-radius: 12px;
+    padding: 8px 20px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.85em;
+    color: var(--brown);
+  }
+
+  /* ===== 历史记录 ===== */
+  .history-section {
+    background: white;
+    border-radius: 24px;
+    padding: 20px;
+    margin-top: 10px;
+    box-shadow: 0 4px 16px rgba(255,202,40,0.08);
+    border: 2px solid #F5F0E0;
+  }
+
+  .history-list {
+    max-height: 180px;
+    overflow-y: auto;
+  }
+
+  .history-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #F5F0E0;
+    font-size: 0.85em;
+  }
+
+  .history-item:last-child { border-bottom: none; }
+  .history-time { color: #BCAAA4; font-size: 0.78em; min-width: 50px; }
+
+  .confetti-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1001;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confettiFall 2.5s ease-out forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  .hidden { display: none !important; }
+
+  /* 滚动条美化 */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--warm-yellow); border-radius: 4px; }
+
+  @media (max-width: 400px) {
+    .header h1 { font-size: 1.6em; }
+    .mood-grid { grid-template-columns: repeat(2, 1fr); }
+    .wheel-wrapper { width: 260px; height: 260px; }
+    .wheel-canvas { width: 260px; height: 260px; }
+    .sub-tabs { gap: 6px; }
+    .sub-tab { padding: 6px 10px; font-size: 0.75em; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 漂浮装饰 -->
+<div id="floatingDecos"></div>
+
+<!-- 顶部 -->
+<div class="header">
+  <span class="mascot">🍳</span>
+  <h1>今天吃什么</h1>
+  <div class="subtitle">✨ 选择困难症拯救计划 · 做你的美食军师 ✨</div>
+</div>
+
+<!-- 季节提示 -->
+<div class="season-bar" id="seasonBar"></div>
+
+<div class="container">
+
+  <!-- 心情选择 -->
+  <div class="mood-section">
+    <div class="section-title">🎭 你现在的心情？</div>
+    <div class="mood-grid">
+      <button class="mood-btn" data-mood="happy" onclick="selectMood(this)">
+        <span class="mood-emoji">😆</span><span class="mood-text">超开心</span>
+      </button>
+      <button class="mood-btn" data-mood="tired" onclick="selectMood(this)">
+        <span class="mood-emoji">😴</span><span class="mood-text">好疲惫</span>
+      </button>
+      <button class="mood-btn" data-mood="emo" onclick="selectMood(this)">
+        <span class="mood-emoji">🥺</span><span class="mood-text">有点emo</span>
+      </button>
+      <button class="mood-btn" data-mood="hungry" onclick="selectMood(this)">
+        <span class="mood-emoji">🤤</span><span class="mood-text">超级饿</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 吃/喝/去 -->
+  <div class="category-tabs">
+    <button class="cat-tab active-eat" data-cat="eat" onclick="selectCategory(this)">
+      <span class="tab-emoji">🍱</span><span class="tab-text">吃什么</span>
+    </button>
+    <button class="cat-tab" data-cat="drink" onclick="selectCategory(this)">
+      <span class="tab-emoji">🧋</span><span class="tab-text">喝什么</span>
+    </button>
+    <button class="cat-tab" data-cat="go" onclick="selectCategory(this)">
+      <span class="tab-emoji">🎡</span><span class="tab-text">去哪玩</span>
+    </button>
+  </div>
+
+  <!-- 子分类 + 选项 -->
+  <div class="subcategory-section">
+    <div class="section-title" id="optionTitle">🍽️ 选择你的候选项</div>
+    <div class="sub-tabs" id="subTabs"></div>
+    <div class="select-actions">
+      <button class="select-action-btn" onclick="selectAll()">✅ 全选</button>
+      <button class="select-action-btn" onclick="deselectAll()">⬜ 全不选</button>
+      <button class="select-action-btn" onclick="randomSelect()">🎲 随机5个</button>
+    </div>
+    <div class="tag-container" id="tagContainer"></div>
+    <div class="add-row">
+      <input class="add-input" id="customInput" placeholder="添加你的私藏选项..." onkeydown="if(event.key==='Enter')addCustom()">
+      <button class="add-btn" onclick="addCustom()">+ 添加</button>
+    </div>
+  </div>
+
+  <!-- 决定方式 -->
+  <div class="method-section">
+    <button class="method-btn active" data-method="wheel" onclick="selectMethod(this)">
+      <span class="method-icon">🎰</span>
+      <span class="method-name">命运转盘</span>
+      <span class="method-desc">经典转转转</span>
+    </button>
+    <button class="method-btn" data-method="blindbox" onclick="selectMethod(this)">
+      <span class="method-icon">🎁</span>
+      <span class="method-name">开盲盒</span>
+      <span class="method-desc">拆礼物的快乐</span>
+    </button>
+    <button class="method-btn" data-method="dice" onclick="selectMethod(this)">
+      <span class="method-icon">🎲</span>
+      <span class="method-name">掷骰子</span>
+      <span class="method-desc">听天由命</span>
+    </button>
+  </div>
+
+  <!-- 转盘 -->
+  <div class="wheel-area" id="wheelArea">
+    <div class="wheel-wrapper">
+      <div class="wheel-pointer">🐱</div>
+      <canvas class="wheel-canvas" id="wheelCanvas" width="620" height="620"></canvas>
+    </div>
+  </div>
+
+  <!-- 盲盒 -->
+  <div class="blindbox-area hidden" id="blindboxArea">
+    <div class="blindbox" id="blindbox">
+      <div class="box-lid">
+        <div class="box-ribbon"></div>
+        <span class="box-bow">🎀</span>
+      </div>
+      <div class="box-body">❓</div>
+    </div>
+    <p style="font-size:0.82em;color:var(--brown);opacity:0.6;margin-top:8px;">点击下方按钮开盲盒 ↓</p>
+  </div>
+
+  <!-- 骰子 -->
+  <div class="blindbox-area hidden" id="diceArea">
+    <div style="font-size:80px;margin:20px 0;animation:bounce 1s infinite;" id="diceEmoji">🎲</div>
+    <p style="font-size:0.82em;color:var(--brown);opacity:0.6;">点击下方按钮掷骰子 ↓</p>
+  </div>
+
+  <!-- 开始按钮 -->
+  <button class="go-btn" id="goBtn" onclick="startDecide()">
+    🐾 帮我决定！
+  </button>
+
+  <!-- 已选数量提示 -->
+  <div style="text-align:center;font-size:0.8em;color:var(--brown);opacity:0.6;margin-bottom:16px;" id="selectedCount"></div>
+
+  <!-- 历史记录 -->
+  <div class="history-section">
+    <div class="section-title">📝 历史决定</div>
+    <div class="history-list" id="historyList">
+      <div style="text-align:center;color:#BCAAA4;font-size:0.85em;padding:20px;">还没有做过决定哦～</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 结果弹窗 -->
+<div class="result-overlay" id="resultOverlay">
+  <div class="result-card">
+    <div class="result-emoji" id="resultEmoji">🎉</div>
+    <div class="result-label" id="resultLabel">今天吃</div>
+    <div class="result-text" id="resultText">重庆火锅</div>
+    <div class="result-actions">
+      <button class="result-btn" onclick="closeResult()">知道了</button>
+      <button class="result-btn" onclick="reroll()">🔄 不要，换一个</button>
+      <button class="result-btn primary" onclick="acceptResult()">✨ 就它了！</button>
+    </div>
+  </div>
+</div>
+
+<!-- 反悔猫 -->
+<div class="regret-cat" id="regretCat">
+  <div class="cat-face">😿</div>
+  <div class="cat-msg">你已经连续拒绝 3 次了...<br>其实你心里已经有答案了对吧？<br><strong>去吃/喝/玩那个吧！</strong></div>
+  <button class="cat-dismiss" onclick="dismissCat()">好吧好吧 🐾</button>
+</div>
+
+<!-- 彩纸容器 -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+// ============ 数据层 ============
+const DATA = {
+  eat: {
+    icon: '🍽️',
+    label: '吃什么',
+    resultLabel: '今天吃',
+    subs: {
+      hotpot: {
+        name: '🍲 火锅狂热',
+        items: ['重庆火锅','潮汕牛肉火锅','椰子鸡','酸汤鱼火锅','海底捞','美蛙鱼头','寿喜烧','冬阴功火锅','猪肚鸡']
+      },
+      heavy: {
+        name: '🔥 重口解压',
+        items: ['贵州烙锅','韩式烤肉','东北烧烤','日式烧肉','酸菜鱼','麻辣香锅','鸡公煲','湘菜小炒肉','毛血旺']
+      },
+      homely: {
+        name: '🏠 大排档家常',
+        items: ['铁锅炖','农家乐炒菜','地锅鸡','避风塘炒蟹','粤式点心','新疆大盘鸡']
+      },
+      fast: {
+        name: '🚀 外卖快餐',
+        items: ['塔斯汀中式汉堡','麦当劳','肯德基','螺蛳粉','麻辣烫','日式拉面','猪脚饭','卤肉饭']
+      },
+      light: {
+        name: '🥗 减脂清淡',
+        items: ['沙县拌面+蒸饺','Poke Bowl 波奇饭','鸡肉沙拉','赛百味','日式简餐']
+      }
+    }
+  },
+  drink: {
+    icon: '🧋',
+    label: '喝什么',
+    resultLabel: '今天喝',
+    subs: {
+      coffee_light: {
+        name: '☕ 清爽咖啡',
+        items: ['冰美式','冷萃 Cold Brew','柠檬气泡美式','Espresso Tonic']
+      },
+      coffee_milk: {
+        name: '🥛 奶香咖啡',
+        items: ['拿铁 Latte','澳白 Flat White','卡布奇诺','生椰拿铁','燕麦拿铁','Dirty 污咖啡']
+      },
+      coffee_sweet: {
+        name: '🍰 甜点咖啡',
+        items: ['阿芙佳朵 Affogato','摩卡','维也纳咖啡','焦糖玛奇朵']
+      },
+      tea_flavor: {
+        name: '🍵 风味奶茶',
+        items: ['霸王茶姬','茉莉奶白','茶颜悦色']
+      },
+      tea_fruit: {
+        name: '🍑 果茶鲜饮',
+        items: ['喜茶','奈雪的茶','古茗','茶百道']
+      },
+      tea_lemon: {
+        name: '🍋 柠檬茶',
+        items: ['LINLEE','柠季','手打柠檬茶']
+      },
+      tea_budget: {
+        name: '💰 性价比之王',
+        items: ['蜜雪冰城','沪上阿姨','书亦烧仙草']
+      }
+    }
+  },
+  go: {
+    icon: '🎡',
+    label: '去哪玩',
+    resultLabel: '今天去',
+    subs: {
+      indoor: {
+        name: '🏛️ 室内安静',
+        items: ['电影院看新片','私人影院','水族馆/海洋馆','美术馆/小众画廊','猫咖/羊驼咖']
+      },
+      home: {
+        name: '🏠 宅家活动',
+        items: ['LEGO/拼图时间','大厨挑战做大菜','《双人成行》','《马里奥赛车》','追剧马拉松','拼豆豆/手账']
+      },
+      outdoor: {
+        name: '🌿 户外慢节奏',
+        items: ['公园野餐','江边/湖边吹风','有沙发的书店','逛花市','夜市散步']
+      },
+      healing: {
+        name: '💆 治愈系',
+        items: ['双人按摩/SPA','DIY 陶艺','流体熊手作','香薰蜡烛 DIY','温泉泡汤']
+      }
+    }
+  }
+};
+
+// ============ 状态 ============
+let currentMood = null;
+let currentCat = 'eat';
+let currentSub = null;
+let currentMethod = 'wheel';
+let selectedItems = new Set();
+let allCurrentItems = [];
+let history = [];
+let rerollCount = 0;
+let lastResult = '';
+let isSpinning = false;
+
+// ============ 季节 ============
+function getSeason() {
+  const m = new Date().getMonth() + 1;
+  if (m >= 3 && m <= 5) return 'spring';
+  if (m >= 6 && m <= 8) return 'summer';
+  if (m >= 9 && m <= 11) return 'autumn';
+  return 'winter';
+}
+
+function initSeason() {
+  const season = getSeason();
+  const bar = document.getElementById('seasonBar');
+  const msgs = {
+    spring: ['🌸', '春日限定 · 适合来点清爽的～', 'season-spring'],
+    summer: ['🍧', '夏天到啦 · 冷饮权重已自动提升！', 'season-summer'],
+    autumn: ['🍂', '秋天的第一杯奶茶 · 安排上了', 'season-autumn'],
+    winter: ['🧣', '冬日暖暖 · 火锅和热饮权重已提升！', 'season-winter']
+  };
+  const [emoji, msg, cls] = msgs[season];
+  bar.className = `season-bar ${cls}`;
+  bar.innerHTML = `${emoji} ${msg}`;
+}
+
+// ============ 漂浮装饰 ============
+function initFloating() {
+  const decos = ['🍗','🧋','☁️','🍰','🍕','🌮','🍜','🧁','🍦','☕','🎪','🎠','🍔','🥤','🍩'];
+  const container = document.getElementById('floatingDecos');
+  for (let i = 0; i < 14; i++) {
+    const d = document.createElement('div');
+    d.className = 'floating-deco';
+    d.textContent = decos[i % decos.length];
+    d.style.left = Math.random() * 95 + '%';
+    d.style.top = Math.random() * 95 + '%';
+    d.style.animationDelay = -(Math.random() * 20) + 's';
+    d.style.animationDuration = (18 + Math.random() * 12) + 's';
+    d.style.fontSize = (22 + Math.random() * 16) + 'px';
+    container.appendChild(d);
+  }
+}
+
+// ============ 心情 ============
+function selectMood(btn) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentMood = btn.dataset.mood;
+  renderTags();
+}
+
+// ============ 分类切换 ============
+function selectCategory(btn) {
+  const cat = btn.dataset.cat;
+  currentCat = cat;
+  currentSub = null;
+
+  document.querySelectorAll('.cat-tab').forEach(b => {
+    b.className = 'cat-tab';
+  });
+  btn.classList.add(`active-${cat}`);
+
+  const titles = { eat: '🍽️ 选择你的候选美食', drink: '🥤 选择你的候选饮品', go: '🗺️ 选择你的候选去处' };
+  document.getElementById('optionTitle').textContent = titles[cat];
+
+  renderSubTabs();
+  buildAllItems();
+  renderTags();
+  updateWheel();
+}
+
+function renderSubTabs() {
+  const container = document.getElementById('subTabs');
+  const subs = DATA[currentCat].subs;
+  let html = `<button class="sub-tab ${!currentSub ? 'active' : ''}" onclick="switchSub(null)">📋 全部</button>`;
+  for (const [key, val] of Object.entries(subs)) {
+    html += `<button class="sub-tab ${currentSub === key ? 'active' : ''}" data-sub="${key}" onclick="switchSub('${key}')">${val.name}</button>`;
+  }
+  container.innerHTML = html;
+}
+
+function switchSub(sub) {
+  currentSub = sub;
+  renderSubTabs();
+  renderTags();
+}
+
+// ============ 构建所有选项 ============
+function buildAllItems() {
+  allCurrentItems = [];
+  selectedItems.clear();
+  const subs = DATA[currentCat].subs;
+  for (const [key, val] of Object.entries(subs)) {
+    val.items.forEach(item => {
+      allCurrentItems.push({ text: item, sub: key });
+      selectedItems.add(item);
+    });
+  }
+}
+
+// ============ 心情过滤 ============
+function getMoodWeight(item, sub) {
+  if (!currentMood) return true;
+  // 心情+季节智能推荐
+  const season = getSeason();
+
+  if (currentMood === 'emo') {
+    // emo时偏好治愈、甜食、火锅
+    if (currentCat === 'eat') return ['hotpot','heavy','homely'].includes(sub);
+    if (currentCat === 'drink') return ['coffee_sweet','tea_flavor','tea_fruit'].includes(sub);
+    if (currentCat === 'go') return ['healing','home'].includes(sub);
+  }
+  if (currentMood === 'tired') {
+    // 疲惫时偏好快餐、提神、治愈
+    if (currentCat === 'eat') return ['fast','light'].includes(sub);
+    if (currentCat === 'drink') return ['coffee_light','coffee_milk','tea_budget'].includes(sub);
+    if (currentCat === 'go') return ['healing','home'].includes(sub);
+  }
+  if (currentMood === 'happy') {
+    // 开心啥都行
+    return true;
+  }
+  if (currentMood === 'hungry') {
+    // 超级饿偏好重口味、大份
+    if (currentCat === 'eat') return ['hotpot','heavy','homely','fast'].includes(sub);
+    if (currentCat === 'drink') return true;
+    if (currentCat === 'go') return true;
+  }
+  return true;
+}
+
+// ============ 渲染标签 ============
+function renderTags() {
+  const container = document.getElementById('tagContainer');
+  const tagClass = `tag-${currentCat}`;
+
+  let items = allCurrentItems;
+  if (currentSub) {
+    items = items.filter(i => i.sub === currentSub);
+  }
+
+  let html = '';
+  items.forEach(item => {
+    const isSelected = selectedItems.has(item.text);
+    const moodOk = getMoodWeight(item.text, item.sub);
+    const dimStyle = (!moodOk && currentMood) ? 'opacity:0.4;' : '';
+    html += `<div class="tag ${tagClass} ${isSelected ? 'selected' : ''}" style="${dimStyle}" onclick="toggleItem('${item.text.replace(/'/g, "\\'")}')">${item.text}</div>`;
+  });
+
+  container.innerHTML = html;
+  updateSelectedCount();
+  updateWheel();
+}
+
+function toggleItem(text) {
+  if (selectedItems.has(text)) {
+    selectedItems.delete(text);
+  } else {
+    selectedItems.add(text);
+  }
+  renderTags();
+}
+
+function selectAll() {
+  let items = allCurrentItems;
+  if (currentSub) items = items.filter(i => i.sub === currentSub);
+  items.forEach(i => selectedItems.add(i.text));
+  renderTags();
+}
+
+function deselectAll() {
+  let items = allCurrentItems;
+  if (currentSub) items = items.filter(i => i.sub === currentSub);
+  items.forEach(i => selectedItems.delete(i.text));
+  renderTags();
+}
+
+function randomSelect() {
+  let items = allCurrentItems;
+  if (currentSub) items = items.filter(i => i.sub === currentSub);
+  items.forEach(i => selectedItems.delete(i.text));
+  const shuffled = [...items].sort(() => Math.random() - 0.5);
+  shuffled.slice(0, 5).forEach(i => selectedItems.add(i.text));
+  renderTags();
+}
+
+function addCustom() {
+  const input = document.getElementById('customInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const sub = currentSub || Object.keys(DATA[currentCat].subs)[0];
+  allCurrentItems.push({ text, sub });
+  selectedItems.add(text);
+  DATA[currentCat].subs[sub].items.push(text);
+  input.value = '';
+  renderTags();
+}
+
+function updateSelectedCount() {
+  const count = selectedItems.size;
+  document.getElementById('selectedCount').textContent = count > 0 ? `已选 ${count} 个候选项` : '请至少选择一个候选项';
+}
+
+// ============ 决定方式 ============
+function selectMethod(btn) {
+  const method = btn.dataset.method;
+  currentMethod = method;
+  document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  document.getElementById('wheelArea').classList.toggle('hidden', method !== 'wheel');
+  document.getElementById('blindboxArea').classList.toggle('hidden', method !== 'blindbox');
+  document.getElementById('diceArea').classList.toggle('hidden', method !== 'dice');
+
+  if (method === 'wheel') updateWheel();
+}
+
+// ============ 转盘 ============
+const WHEEL_COLORS = [
+  '#FFE082','#FFCC80','#FFAB91','#F48FB1','#CE93D8',
+  '#B39DDB','#9FA8DA','#90CAF9','#80DEEA','#80CBC4',
+  '#A5D6A7','#C5E1A5','#E6EE9C','#FFF59D','#FFE57F',
+  '#FFD54F','#FFCA28','#FFB74D'
+];
+
+let wheelRotation = 0;
+
+function updateWheel() {
+  const canvas = document.getElementById('wheelCanvas');
+  const ctx = canvas.getContext('2d');
+  const items = [...selectedItems];
+
+  if (items.length === 0) {
+    ctx.clearRect(0, 0, 620, 620);
+    ctx.fillStyle = '#F5F0E0';
+    ctx.beginPath();
+    ctx.arc(310, 310, 300, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = var_brown();
+    ctx.font = '500 24px "Noto Sans SC"';
+    ctx.textAlign = 'center';
+    ctx.fillText('请先选择候选项', 310, 310);
+    return;
+  }
+
+  const sliceAngle = (Math.PI * 2) / items.length;
+  ctx.clearRect(0, 0, 620, 620);
+
+  items.forEach((item, i) => {
+    const startAngle = i * sliceAngle - Math.PI / 2;
+    const endAngle = startAngle + sliceAngle;
+
+    ctx.beginPath();
+    ctx.moveTo(310, 310);
+    ctx.arc(310, 310, 300, startAngle, endAngle);
+    ctx.closePath();
+    ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+    ctx.fill();
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // 文字
+    ctx.save();
+    ctx.translate(310, 310);
+    ctx.rotate(startAngle + sliceAngle / 2);
+    ctx.fillStyle = '#5D4037';
+    const fontSize = items.length > 12 ? 13 : items.length > 8 ? 15 : 18;
+    ctx.font = `700 ${fontSize}px "Noto Sans SC"`;
+    ctx.textAlign = 'center';
+    const textRadius = items.length > 10 ? 180 : 200;
+
+    // 截断长文字
+    let displayText = item.length > 7 ? item.substring(0, 7) + '…' : item;
+    ctx.fillText(displayText, textRadius, 5);
+    ctx.restore();
+  });
+
+  // 中心圆
+  ctx.beginPath();
+  ctx.arc(310, 310, 36, 0, Math.PI * 2);
+  ctx.fillStyle = 'white';
+  ctx.fill();
+  ctx.strokeStyle = var_golden();
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.fillStyle = '#5D4037';
+  ctx.font = '24px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('GO', 310, 318);
+}
+
+function var_brown() { return '#8D6E63'; }
+function var_golden() { return '#FFCA28'; }
+
+// ============ 开始决定 ============
+function startDecide() {
+  const items = [...selectedItems];
+  if (items.length === 0) {
+    alert('请至少选择一个候选项哦！');
+    return;
+  }
+
+  if (isSpinning) return;
+
+  if (currentMethod === 'wheel') spinWheel(items);
+  else if (currentMethod === 'blindbox') openBlindbox(items);
+  else if (currentMethod === 'dice') rollDice(items);
+}
+
+// ===== 转盘 =====
+function spinWheel(items) {
+  isSpinning = true;
+  const canvas = document.getElementById('wheelCanvas');
+  const sliceAngle = 360 / items.length;
+  const targetIndex = Math.floor(Math.random() * items.length);
+
+  // 计算目标角度（让目标扇区停在顶部指针位置）
+  const extraSpins = 360 * (5 + Math.floor(Math.random() * 3));
+  const targetAngle = extraSpins + (360 - targetIndex * sliceAngle - sliceAngle / 2);
+
+  wheelRotation = 0;
+  const startTime = performance.now();
+  const duration = 4000 + Math.random() * 1000;
+
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function animateWheel(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = easeOutCubic(progress);
+
+    wheelRotation = eased * targetAngle;
+    canvas.style.transform = `rotate(${wheelRotation}deg)`;
+
+    if (progress < 1) {
+      requestAnimationFrame(animateWheel);
+    } else {
+      isSpinning = false;
+      showResult(items[targetIndex]);
+    }
+  }
+
+  requestAnimationFrame(animateWheel);
+}
+
+// ===== 盲盒 =====
+function openBlindbox(items) {
+  isSpinning = true;
+  const box = document.getElementById('blindbox');
+  const boxBody = box.querySelector('.box-body');
+
+  box.classList.remove('opened');
+  box.classList.add('shaking');
+  boxBody.textContent = '❓';
+
+  let flickerCount = 0;
+  const flickerEmojis = ['🍗','🍜','🧋','🎪','🍕','🍰','🌮','☕'];
+  const flickerInterval = setInterval(() => {
+    boxBody.textContent = flickerEmojis[flickerCount % flickerEmojis.length];
+    flickerCount++;
+  }, 100);
+
+  setTimeout(() => {
+    clearInterval(flickerInterval);
+    box.classList.remove('shaking');
+    box.classList.add('opened');
+    const result = items[Math.floor(Math.random() * items.length)];
+    boxBody.textContent = '🎉';
+    setTimeout(() => {
+      isSpinning = false;
+      showResult(result);
+      setTimeout(() => box.classList.remove('opened'), 500);
+    }, 600);
+  }, 2000);
+}
+
+// ===== 骰子 =====
+function rollDice(items) {
+  isSpinning = true;
+  const diceEmoji = document.getElementById('diceEmoji');
+  const faces = ['🎲','🎯','🎪','🎰','⭐','💫'];
+  let count = 0;
+
+  const interval = setInterval(() => {
+    diceEmoji.textContent = faces[count % faces.length];
+    diceEmoji.style.transform = `rotate(${count * 30}deg) scale(${1 + Math.sin(count * 0.5) * 0.2})`;
+    count++;
+  }, 80);
+
+  setTimeout(() => {
+    clearInterval(interval);
+    diceEmoji.textContent = '🎯';
+    diceEmoji.style.transform = 'rotate(0) scale(1)';
+    const result = items[Math.floor(Math.random() * items.length)];
+    isSpinning = false;
+    showResult(result);
+  }, 2000);
+}
+
+// ============ 显示结果 ============
+function showResult(result) {
+  lastResult = result;
+  const catData = DATA[currentCat];
+  const emojis = { eat: '🍽️', drink: '🥤', go: '🗺️' };
+
+  document.getElementById('resultEmoji').textContent = emojis[currentCat];
+  document.getElementById('resultLabel').textContent = catData.resultLabel;
+  document.getElementById('resultText').textContent = result;
+  document.getElementById('resultOverlay').classList.add('show');
+
+  launchConfetti();
+}
+
+function closeResult() {
+  document.getElementById('resultOverlay').classList.remove('show');
+}
+
+function reroll() {
+  rerollCount++;
+  closeResult();
+
+  if (rerollCount >= 3) {
+    rerollCount = 0;
+    setTimeout(() => {
+      document.getElementById('regretCat').classList.add('show');
+    }, 300);
+    return;
+  }
+
+  setTimeout(() => startDecide(), 300);
+}
+
+function acceptResult() {
+  rerollCount = 0;
+  // 记录历史
+  const now = new Date();
+  const time = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+  const catData = DATA[currentCat];
+  history.unshift({ time, cat: catData.icon, text: lastResult });
+  renderHistory();
+  closeResult();
+}
+
+function dismissCat() {
+  document.getElementById('regretCat').classList.remove('show');
+}
+
+// ============ 历史 ============
+function renderHistory() {
+  const container = document.getElementById('historyList');
+  if (history.length === 0) {
+    container.innerHTML = '<div style="text-align:center;color:#BCAAA4;font-size:0.85em;padding:20px;">还没有做过决定哦～</div>';
+    return;
+  }
+  container.innerHTML = history.slice(0, 15).map(h =>
+    `<div class="history-item"><span class="history-time">${h.time}</span><span>${h.cat}</span><span>${h.text}</span></div>`
+  ).join('');
+}
+
+// ============ 彩纸 ============
+function launchConfetti() {
+  const container = document.getElementById('confettiContainer');
+  container.innerHTML = '';
+  const colors = ['#FFCA28','#FF7043','#FF4081','#7C4DFF','#00BCD4','#76FF03','#FFD54F','#FF8A80'];
+
+  for (let i = 0; i < 50; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDelay = Math.random() * 0.5 + 's';
+    piece.style.animationDuration = (2 + Math.random() * 1.5) + 's';
+    piece.style.width = (6 + Math.random() * 8) + 'px';
+    piece.style.height = (6 + Math.random() * 8) + 'px';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    container.appendChild(piece);
+  }
+
+  setTimeout(() => { container.innerHTML = ''; }, 3500);
+}
+
+// ============ 初始化 ============
+function init() {
+  initSeason();
+  initFloating();
+  buildAllItems();
+  renderSubTabs();
+  renderTags();
+  updateWheel();
+}
+
+init();
+</script>
+
+</body>
+</html>
